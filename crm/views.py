@@ -6,7 +6,7 @@ from .models import Lead, Client, ClientNote
 from .models import Lead, Client, ClientNote, Task
 from .forms import LeadForm
 from django.views.generic import DetailView
-from accounts.models import ActivityLog
+from crm.models import ActivityLog 
 from django.views.generic import ListView, CreateView, UpdateView
 from django.urls import reverse_lazy
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -66,11 +66,16 @@ def project_report_pdf(request):
 
     # You can loop through ActivityLog if you want
     # For now, just placeholder rows
-    activity_data = [
-        ["User", "Action", "Date"],
-        ["Esha", "Created Lead John Doe", "2026-03-05"],
-        ["Esha", "Converted Lead Jane Smith", "2026-03-04"],
-    ]
+    logs = ActivityLog.objects.order_by('-timestamp')[:5]
+
+    activity_data = [["User", "Action", "Date"]]
+
+    for log in logs:
+      activity_data.append([
+        log.user.username,
+        log.action,
+        log.timestamp.strftime("%Y-%m-%d")
+    ]) 
     activity_table = Table(activity_data, hAlign='LEFT')
     activity_table.setStyle(TableStyle([
         ('BACKGROUND', (0,0), (-1,0), colors.grey),
@@ -103,7 +108,7 @@ class DashboardView(LoginRequiredMixin, ListView):
         context['new_leads'] = Lead.objects.filter(status='New').count()
         context['contacted_leads'] = Lead.objects.filter(status='Contacted').count()
         context['converted_leads'] = Lead.objects.filter(status='Converted').count()
-        context['activities'] = ActivityLog.objects.order_by('-created_at')[:5]
+        context['activities'] = ActivityLog.objects.order_by('-timestamp')[:5]
         return context
 
 
@@ -213,47 +218,56 @@ class ClientDetailView(LoginRequiredMixin, DetailView):
         context['notes'] = self.object.notes.all()
         context['tasks'] = self.object.tasks.all()
         return context
-
+     
     def post(self, request, *args, **kwargs):
-        self.object = self.get_object()
+     self.object = self.get_object()
 
-        # Handle Note Submission
-        if 'note' in request.POST:
-            note_text = request.POST.get('note')
-            if note_text:
-                ClientNote.objects.create(
-                    client=self.object,
-                    user=request.user,
-                    note=note_text
-                )
-
-        # Handle Task Submission
-        if 'task_title' in request.POST:
-            title = request.POST.get('task_title')
-            due_date = request.POST.get('due_date')
-
-            if title and due_date:
-                Task.objects.create(
-                    client=self.object,
-                    assigned_to=request.user,
-                    title=title,
-                    due_date=due_date
-                )
-        
-        # Handle Task Completion
-        if 'complete_task_id' in request.POST:
-            task_id = request.POST.get('complete_task_id')
-
-            task = Task.objects.get(id=task_id)
-            task.status = 'Completed'
-            task.save()
+    # Handle Note Submission
+     if 'note' in request.POST:
+        note_text = request.POST.get('note')
+        if note_text:
+            ClientNote.objects.create(
+                client=self.object,
+                user=request.user,
+                note=note_text
+            )
 
             ActivityLog.objects.create(
                 user=request.user,
-                action=f"Completed Task {task.title}"
-    )
+                action=f"Added note for {self.object.name}"
+            )
 
+    # Handle Task Submission
+     if 'task_title' in request.POST:
+        title = request.POST.get('task_title')
+        due_date = request.POST.get('due_date')
 
+        if title and due_date:
+            Task.objects.create(
+                client=self.object,
+                assigned_to=request.user,
+                title=title,
+                due_date=due_date
+            )
+
+            ActivityLog.objects.create(
+                user=request.user,
+                action=f"Created task {title}"
+            )
+
+    # Handle Task Completion
+     if 'complete_task_id' in request.POST:
+        task_id = request.POST.get('complete_task_id')
+        task = Task.objects.get(id=task_id)
+        task.status = 'Completed'
+        task.save()
+
+        ActivityLog.objects.create(
+            user=request.user,
+            action=f"Completed Task {task.title}"
+        )
+
+     return redirect('client_detail', pk=self.object.pk) 
 
 # Ticket Views
 # ------------------------

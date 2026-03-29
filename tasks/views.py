@@ -1,5 +1,6 @@
 from django.shortcuts import render
 
+
 # Create your views here.
 ActivityLog.objects.create(
     user=request.user,

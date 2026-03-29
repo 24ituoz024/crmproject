@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 
+
 class Lead(models.Model):
     STATUS_CHOICES = [
         ('New', 'New'),
@@ -93,4 +94,14 @@ class Ticket(models.Model):
 
     def __str__(self):
         return self.title
+    
+  
+
+class ActivityLog(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    action = models.CharField(max_length=255)
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.action
     
