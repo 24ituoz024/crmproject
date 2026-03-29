@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Client Detail</h2>
+
+<p><strong>Name:</strong> {{ client.name }}</p>
+<p><strong>Email:</strong> {{ client.email }}</p>
+<p><strong>Phone:</strong> {{ client.phone }}</p>
+<p><strong>Company:</strong> {{ client.company_name }}</p>
+<p><strong>Status:</strong> {{ client.status }}</p>
+<p><strong>Created At:</strong> {{ client.created_at }}</p>
+
+<a href="{% url 'client_list' %}">Back to Clients</a>
+<hr>
+
+<h3>Client Notes</h3>
+
+<!-- Add Note Form -->
+<form method="post">
+    {% csrf_token %}
+    <textarea name="note" rows="3" class="form-control" placeholder="Write a note..."></textarea>
+    <br>
+    <button type="submit" class="btn btn-primary">Add Note</button>
+</form>
+
+<hr>
+
+<!-- Show Notes -->
+{% for note in notes %}
+    <div class="card mb-2">
+        <div class="card-body">
+            <p>{{ note.note }}</p>
+            <small>
+                By {{ note.user }} | {{ note.created_at }}
+            </small>
+        </div>
+    </div>
+{% empty %}
+    <p>No notes yet.</p>
+{% endfor %}
+
+<hr>
+<h3>Client Tasks</h3>
+
+<!-- Add Task Form -->
+<form method="post">
+    {% csrf_token %}
+    <input type="text" name="task_title" placeholder="Task title..." required>
+    <input type="date" name="due_date" required>
+    <button type="submit">Add Task</button>
+</form>
+
+<hr>
+
+<!-- Show Tasks -->
+{% for task in tasks %}
+    <div>
+        <strong>{{ task.title }}</strong>
+        | Due: {{ task.due_date }}
+        | Status: {{ task.status }}
+        | Assigned: {{ task.assigned_to }}
+
+        {% if task.status == "Pending" %}
+            <form method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="complete_task_id" value="{{ task.id }}">
+                <button type="submit">Mark Completed</button>
+            </form>
+        {% endif %}
+    </div>
+{% endfor %}
+
+{% endblock %}

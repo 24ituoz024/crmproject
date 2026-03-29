@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h2>My Tickets</h2>
+
+  <ul>
+    {% for ticket in tickets %}
+      <li>
+        <a href="{% url 'ticket_detail' ticket.id %}">{{ ticket.title }}</a>
+        - {{ ticket.status }}
+        <br>
+        <small>Created by: {{ ticket.created_by }} on {{ ticket.created_at }}</small>
+      </li>
+    {% empty %}
+      <li>No tickets found.</li>
+    {% endfor %}
+  </ul>
+
+  <a href="{% url 'ticket_add' %}">Create New Ticket</a>
+{% endblock %}

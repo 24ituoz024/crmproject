@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">CRM Dashboard</h2>
+    <h5>Welcome {{ request.user.username }}</h5>
+
+    <!-- ACTION BUTTONS -->
+    <div class="mt-4 mb-4">
+        <a href="{% url 'lead_list' %}" class="btn btn-primary me-2">
+            View All Leads
+        </a>
+
+        <a href="{% url 'lead_add' %}" class="btn btn-success">
+            Add New Lead
+        </a>
+    </div>
+
+    <div class="row mt-4">
+
+        <div class="col-md-3">
+            <div class="card text-white bg-primary p-3">
+                <h6>Total Leads</h6>
+                <h3>{{ total_leads }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-warning p-3">
+                <h6>New Leads</h6>
+                <h3>{{ new_leads }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-info p-3">
+                <h6>Contacted</h6>
+                <h3>{{ contacted_leads }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-success p-3">
+                <h6>Converted</h6>
+                <h3>{{ converted_leads }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- RECENT ACTIVITIES -->
+    <div class="mt-5">
+
+        <h4>Recent Activities</h4>
+
+        <div class="card p-3">
+            <ul class="list-group">
+
+                {% for log in activities %}
+
+                <li class="list-group-item">
+                    <strong>{{ log.user.username }}</strong> - {{ log.action }}
+                    <br>
+                    <small class="text-muted">{{ log.created_at }}</small>
+                </li>
+
+                {% empty %}
+
+                <li class="list-group-item">No activity yet</li>
+
+                {% endfor %}
+
+            </ul>
+        </div>
+
+    </div>
+    <a href="{% url 'ticket_list' %}" class="btn btn-secondary">
+    Support Tickets
+    <a href="{% url 'project_report_pdf' %}" class="btn btn-success">
+    Download Project Report
+</a>
+
+</a>
+</div>
+
+     
+{% endblock %}

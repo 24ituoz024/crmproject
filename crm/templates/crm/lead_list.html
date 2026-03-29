@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>All Leads</h2>
+
+<a href="{% url 'lead_add' %}" class="btn btn-primary mb-3">
+    Add New Lead
+</a>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for lead in leads %}
+        <tr>
+            <td>{{ lead.id }}</td>
+            <td>{{ lead.name }}</td>
+            <td>{{ lead.email }}</td>
+            <td>{{ lead.phone }}</td>
+            <td>{{ lead.get_status_display }}</td>
+            <td>
+                <a href="{% url 'lead_edit' lead.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{% url 'lead_delete' lead.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                {% if not lead.is_converted %}
+            <a href="{% url 'lead_convert' lead.id %}">
+                Convert
+            </a>
+        {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">No leads available.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'dashboard' %}" class="btn btn-secondary">
+    Back to Dashboard
+</a>
+
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h2>{% if form.instance.pk %}Update Ticket{% else %}Create Ticket{% endif %}</h2>
+   <h2>Create Ticket</h2>
+  <p>Hello, this is the ticket form template.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">
+      {% if form.instance.pk %}Save Changes{% else %}Create Ticket{% endif %}
+    </button>
+  </form>
+
+  <a href="{% url 'ticket_list' %}">Back to Ticket List</a>
+{% endblock %}

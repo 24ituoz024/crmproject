@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h2>Ticket Detail</h2>
+
+  <p><strong>Title:</strong> {{ ticket.title }}</p>
+  <p><strong>Description:</strong> {{ ticket.description }}</p>
+  <p><strong>Status:</strong> {{ ticket.status }}</p>
+  <p><strong>Created by:</strong> {{ ticket.created_by }}</p>
+  <p><strong>Created at:</strong> {{ ticket.created_at }}</p>
+
+  <div class="ticket-actions">
+    <a href="{% url 'ticket_update' ticket.id %}">Update Ticket</a> |
+    <a href="{% url 'ticket_delete' ticket.id %}">Delete Ticket</a> |
+    <a href="{% url 'ticket_list' %}">Back to Ticket List</a>
+  </div>
+{% endblock %}
+
